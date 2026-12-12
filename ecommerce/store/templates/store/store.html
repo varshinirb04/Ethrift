@@ -1,0 +1,53 @@
+{% extends 'store/main.html' %}
+
+{% load static %}
+
+{% block content %}
+
+    <div class="row">
+       
+        {% for product in products %}
+
+        <div class="col-lg-4" onclick="location.href = '{% url 'product' product.id%}';" >
+            
+            <!-- <img class= "thumbnail" src="{% static 'images/placeholder.png' %}" > -->
+            
+            <div class="box-element product" style="cursor: pointer;">
+
+                <div style="text-align: center;">
+                    <img class= "thumbnail"  src="{{product.imageURL}}" >
+                </div>
+                
+                <h6 style="margin-top: 1rem;"><strong>{{product.name}}</strong></h6>
+
+                <h6>Seller: {{product.seller}}</h6>
+                <hr>
+                <!-- class update-cart is for handling on click events through Js-->
+                <button data-product={{product.id}} data-action="add" class="btn btn-outline-secondary add-btn update-cart">Add to cart</button> 
+                <a href="{% url 'product' product.id%}" class="btn btn-outline-success">View</a>
+                <h4 style="display: inline-block; float: right;">Rs {{product.price|floatformat:2}}</h4>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        {%if products|length == 0 %}
+
+        <div class="container">
+            <h1 style="text-align:center " > No products found</h1>
+        
+        </div>
+
+        {% endif %}
+
+        
+        
+
+    </div>
+
+   
+
+
+
+{% endblock content %}

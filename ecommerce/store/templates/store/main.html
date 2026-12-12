@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+
+{% load static %}
+<html lang="en">
+<head>
+    <title>Ecom</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1" />
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+
+    <link rel="stylesheet" type="text/css" href="{% static 'css/main.css' %}">
+
+
+    <!-- to check if a user is authenticated -->
+    <script type="text/javascript">
+
+      var user = '{{request.user}}'
+
+      
+
+
+      function getToken(name) {
+		    var cookieValue = null;
+		    if (document.cookie && document.cookie !== '') {
+		        var cookies = document.cookie.split(';');
+		        for (var i = 0; i < cookies.length; i++) {
+		            var cookie = cookies[i].trim();
+		            // Does this cookie string begin with the name we want?
+		            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+		                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+		                break;
+		            }
+		        }
+		    }
+		    return cookieValue;
+      }
+      var csrftoken = getToken('csrftoken')
+
+      // to create cookie to save the guest cart items
+      function getCookie(name) {
+          // Split cookie string and get all individual name=value pairs in an array
+          var cookieArr = document.cookie.split(";");
+
+          // Loop through the array elements
+          for(var i = 0; i < cookieArr.length; i++) {
+              var cookiePair = cookieArr[i].split("=");
+
+              /* Removing whitespace at the beginning of the cookie name
+              and compare it with the given string */
+              if(name == cookiePair[0].trim()) {
+                  // Decode the cookie value and return
+                  return decodeURIComponent(cookiePair[1]);
+              }
+          }
+
+          // Return null if not found
+          return null;
+      }
+
+      var cart = JSON.parse(getCookie('cart'))
+
+      if (cart == undefined){
+        cart = {}
+        console.log('Cart Created!', cart)
+        document.cookie ='cart=' + JSON.stringify(cart) + ";domain=;path=/"
+      }
+      console.log('Cart:', cart)
+
+    </script>
+
+    
+</head>
+<body>
+
+    <nav class="navbar sticky-top navbar-expand-lg navbar-dark bg-dark">
+        <a class="navbar-brand" href="{% url 'store' %}">eThrift</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav mr-auto">
+            <li class="nav-item active">
+              <a class="nav-link" href="{% url 'store' %}">Store <span class="sr-only">(current)</span></a>
+            </li>
+            {% if request.user.seller %}
+            
+            <li class="nav-item inactive">
+              <a class="nav-link" href="{% url 'seller_products' %}">My Products <span class="sr-only">(current)</span></a>
+            </li>
+            {% endif %}
+
+            <li class="nav-item  dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Categories
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+
+                <a class="dropdown-item" href="{% url 'store' %}  ">All</a>
+
+                {% for choice in categories  %}
+
+                  <a class="dropdown-item" href="{% url 'store' %}?category={{choice.0}}">{{choice.1}}</a>
+                  
+                {% endfor %}
+
+                <!-- <a class="dropdown-item" href="#">Action</a>
+                <a class="dropdown-item" href="#">Another action</a>
+                <a class="dropdown-item" href="#">Something else here</a> -->
+              <div>
+            <li>
+              
+
+            {% if siteUser == "customer" %}
+
+            <li class="nav-item active" style="padding-left: 1rem;">
+              <form class="form-inline" style="text-align: center;" action="{% url 'store' %}">
+                <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search" name="q">
+                <button class="btn btn btn-danger my-2 my-sm-0" type="submit">Search</button>
+              </form>
+            </li>
+
+            {% else %}
+
+            <li class="nav-item active" style="padding-left: 1rem;">
+              <form class="form-inline" style="text-align: center;" action="{% url 'seller_products' %}">
+                <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search" name="q">
+                <button class="btn btn btn-danger my-2 my-sm-0" type="submit">Search</button>
+              </form>
+            </li>
+
+            {% endif %}
+
+            
+
+           
+            
+          </ul>
+          
+        <div class="form-inline my-2 my-lg-0">
+            {% if request.user.is_authenticated %}
+            <!-- <a href="#"class="btn btn-outline-dark">Hello {{request.user.username}}!!</a> -->
+
+
+              <div class="dropdown">
+                <button class="btn btn-warning dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                  Hello {{request.user.username}}!!
+                </button>
+                  <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <a class="dropdown-item" href="#">Settings</a>
+
+                    {% if siteUser == "customer" %}
+                    <a class="dropdown-item" href="{% url 'logout' %}">Sign out</a>
+                    {% else %}
+                    <a class="dropdown-item" href="{% url 'seller_orders' %}">Orders</a>
+                    <a class="dropdown-item" href="{% url 'seller_logout' %}">Sign out</a>
+                    {% endif %}
+                  
+                  </div>
+              </div>
+
+            {% else %}
+
+            <a href="{% url 'login' %}"class="btn btn-warning">Login</a>
+
+            {% endif %}
+
+            
+            {% if siteUser == "customer" %}
+            <a href="{% url 'cart' %}">
+               <img  id="cart-icon" src="{% static 'images/cart.png' %}">
+           </a>
+           <p id="cart-total">{{cartItems}}</p>
+
+           {% else %}
+
+           <a class="navbar-brand" style="padding-left: 1rem;" href="{% url 'seller_add_product' %}">Sell a product</a>
+
+            
+
+           {% endif %}
+
+
+       </div>
+
+
+        </div>
+      </nav>
+      
+      
+
+      <!-- {% if messages %}
+      <ul class="messages">
+          {% for message in messages %}
+              <li> 
+                <div class="alert alert-danger" role="alert">
+                  {{ message }}
+              </div>
+              </li>
+          {% endfor %}
+      </ul>
+    {% endif %} -->
+
+
+    
+
+    {% if messages %}
+    <ul class="messages">
+    {% for message in messages %}
+      <li>{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+    {% endfor %}
+    </ul>
+    {% endif %}
+
+
+
+    <div class="container">
+
+        
+        {% block content %}
+
+        {% endblock content %}
+
+    </div>
+
+
+  <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
+
+	<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
+
+	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
+    
+  
+  <script type="text/javascript" src="{% static 'js/cart.js' %}"></script>
+
+
+
+</body>
+</html>

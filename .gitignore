@@ -1,0 +1,25 @@
+# Python environments and generated files
+env/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local databases and credentials
+*.sqlite3
+*.sqlite3-*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Original image sources; the app uses ecommerce/static/images/
+/res/
